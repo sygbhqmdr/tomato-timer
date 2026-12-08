@@ -39,6 +39,29 @@ static const QString COLOR_TEXT = "#2b2b2b";        // 主文字
 static const QString COLOR_MUTED = "#8a8a8a";       // 次要文字
 static const QString COLOR_GREEN = "#3f7d5c";       // 绿色标签
 
+// ---- 白噪音音源表 ----
+// 显示名和文件名只在这里定义一次。以前这两者分别写在 chips 列表和
+// setAmbientByIndex() 里，加一个音源要改两处，漏一处就会「点了没反应」。
+namespace {
+struct AmbientSource
+{
+    QString emoji; // 按钮上的图标
+    QString name;  // 显示名，也用于右侧「声景」标签
+    QString file;  // sounds/ 下的文件名（不含扩展名）；空表示无音频
+};
+
+const QVector<AmbientSource> &ambientSources()
+{
+    static const QVector<AmbientSource> kSources = {
+        {QStringLiteral("🔕"), QStringLiteral("安静"), QString()},
+        {QStringLiteral("🌧"), QStringLiteral("雨声"), QStringLiteral("rain")},
+        {QStringLiteral("☕"), QStringLiteral("咖啡馆"), QStringLiteral("cafe")},
+        {QStringLiteral("🌊"), QStringLiteral("海浪"), QStringLiteral("wave")},
+    };
+    return kSources;
+}
+} // namespace
+
 // ============ TomatoDial 圆形计时器 ============
 TomatoDial::TomatoDial(QWidget *parent)
     : QWidget(parent)
@@ -575,13 +598,13 @@ QWidget *MainWindow::buildTimerPage()
     soundHead->addWidget(m_soundSceneLabel);
     soundLayout->addLayout(soundHead);
 
-    // 声景 chips
+    // 声景 chips（文案与文件名统一取自 ambientSources()）
     auto *chipRow = new QHBoxLayout();
     chipRow->setSpacing(8);
-    QStringList chips = {QStringLiteral("🔕 安静"), QStringLiteral("🌧 雨声"),
-                         QStringLiteral("☕ 咖啡馆"), QStringLiteral("🌊 白噪音")};
-    for (int i = 0; i < chips.size(); ++i) {
-        auto *chip = new QPushButton(chips[i], soundCard);
+    const auto &sources = ambientSources();
+    for (int i = 0; i < sources.size(); ++i) {
+        const QString label = sources[i].emoji + QStringLiteral(" ") + sources[i].name;
+        auto *chip = new QPushButton(label, soundCard);
         chip->setObjectName("chipBtn");
         chip->setCheckable(true);
         chip->setChecked(i == 0);
@@ -883,18 +906,22 @@ void MainWindow::refreshStatistics()
 // ============ 白噪音 ============
 void MainWindow::setAmbientByIndex(int index)
 {
-    static const QStringList names = {QStringLiteral("安静"), QStringLiteral("雨声"),
-                                      QStringLiteral("咖啡馆"), QStringLiteral("白噪音")};
-    QString name = names.value(index, QStringLiteral("安静"));
+    const auto &sources = ambientSources();
+    if (index < 0 || index >= sources.size()) {
+        index = 0;
+    }
+    const QString file = sources.at(index).file;
+    QString name = sources.at(index).name;
 
-    if (name == QStringLiteral("安静")) {
+    if (file.isEmpty()) {
         m_ambient.stop();
     } else {
-        m_ambient.play(name);
+        m_ambient.play(file);
         if (!m_ambient.isPlaying()) {
             QMessageBox::information(this, QStringLiteral("提示"),
-                                     QStringLiteral("未找到对应音频文件。\n请在程序目录下的 sounds 文件夹放入同名 .mp3/.wav 文件（如 雨声.mp3）。"));
-            name = QStringLiteral("安静");
+                                     QStringLiteral("未找到对应音频文件。\n请在程序目录下的 sounds 文件夹放入 %1.mp3 或 %1.wav。")
+                                         .arg(file));
+            name = sources.at(0).name;
             index = 0;
         }
     }
