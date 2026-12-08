@@ -1,0 +1,46 @@
+# ---- 构建产物 ----
+build/
+build-*/
+build_*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.ninja
+.ninja_deps
+.ninja_log
+
+# ---- Qt Creator ----
+*.user
+*.user.*
+CMakeLists.txt.user*
+.qtcreator/
+*.autosave
+
+# ---- 编译中间文件 ----
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+*.pdb
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+*.moc
+*_autogen/
+debug/
+release/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- 运行时数据 ----
+*.json.bak
