@@ -18,6 +18,14 @@ qt_add_executable(FocusTomato WIN32
     src/settingspage.h
     src/settingspage.cpp
     src/settingspage.ui
+    src/taskpage.h
+    src/taskpage.cpp
+    src/taskpage.ui
+    src/statspage.h
+    src/statspage.cpp
+    src/statspage.ui
+    src/barchart.h
+    src/barchart.cpp
     src/tomatotimer.h
     src/tomatotimer.cpp
     src/taskmodel.h
@@ -31,6 +39,9 @@ qt_add_executable(FocusTomato WIN32
 )
 
 target_link_libraries(FocusTomato PRIVATE Qt6::Widgets)
+
+# .ui 生成的 ui_*.h 里有 #include "barchart.h"，需要把 src 加进搜索路径
+target_include_directories(FocusTomato PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
 if(WIN32)
     target_link_libraries(FocusTomato PRIVATE winmm)

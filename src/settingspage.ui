@@ -164,19 +164,19 @@
        </widget>
       </item>
       <item>
+       <widget class="QCheckBox" name="autoStartFocus">
+        <property name="text">
+         <string>休息结束后自动开始专注</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <widget class="QCheckBox" name="autoStartBreak">
         <property name="text">
          <string>专注结束后自动开始休息</string>
         </property>
         <property name="checked">
          <bool>true</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QCheckBox" name="autoStartFocus">
-        <property name="text">
-         <string>休息结束后自动开始专注</string>
         </property>
        </widget>
       </item>

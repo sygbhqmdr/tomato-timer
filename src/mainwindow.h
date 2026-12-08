@@ -21,6 +21,8 @@ class QTextBrowser;
 class QStackedWidget;
 class QButtonGroup;
 class SettingsPage;
+class TaskPage;
+class StatsPage;
 
 // 自定义圆形计时器：绘制番茄红进度环 + 中心倒计时
 class TomatoDial : public QWidget
@@ -138,6 +140,8 @@ private:
 
     // 任务面板控件
     QListView *m_taskView = nullptr;
+    // 任务面板（控件来自 taskpage.ui）
+    TaskPage *m_taskPage = nullptr;
     QLineEdit *m_taskTitleEdit = nullptr;
     QComboBox *m_tagCombo = nullptr;
     QSpinBox *m_estimateSpin = nullptr;
@@ -147,12 +151,8 @@ private:
     QPushButton *m_bindCurrentBtn = nullptr;
     QLabel *m_taskHintLabel = nullptr;
 
-    // 统计面板
-    QTabWidget *m_statsTabs = nullptr;
-    QTextBrowser *m_todayText = nullptr;
-    QTextBrowser *m_weekText = nullptr;
-    QTextBrowser *m_monthText = nullptr;
-    QTextBrowser *m_tagText = nullptr;
+    // 统计面板（控件来自 statspage.ui）
+    StatsPage *m_statsPage = nullptr;
 
     // 设置面板（控件来自 settingspage.ui，这里只是引用）
     SettingsPage *m_settingsPage = nullptr;

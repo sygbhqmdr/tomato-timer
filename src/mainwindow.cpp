@@ -1,5 +1,7 @@
 #include "mainwindow.h"
 #include "settingspage.h"
+#include "taskpage.h"
+#include "statspage.h"
 
 #include <QApplication>
 #include <QButtonGroup>
@@ -268,6 +270,10 @@ QCheckBox::indicator:checked { background: %5; border-color: %5; }
 QTabWidget::pane { border: 1px solid #e2e0db; border-radius: 12px; }
 QTabBar::tab { padding: 10px 18px; font-size: 14px; color: %4; }
 QTabBar::tab:selected { color: %2; font-weight: bold; }
+
+/* 进度条（统计页按标签分布） */
+QProgressBar { background: #f2f1ee; border: none; border-radius: 4px; }
+QProgressBar::chunk { background: %5; border-radius: 4px; }
 
 QScrollBar:vertical { background: transparent; width: 8px; }
 QScrollBar::handle:vertical { background: #d5d3cd; border-radius: 4px; min-height: 30px; }
@@ -640,57 +646,19 @@ QWidget *MainWindow::buildTimerPage()
 
 QWidget *MainWindow::buildTaskPage()
 {
-    auto *page = new QWidget(this);
-    auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(12);
+    // 界面来自 Designer 的 taskpage.ui，这里只取控件指针并接信号
+    m_taskPage = new TaskPage(this);
+    m_taskTitleEdit = m_taskPage->taskTitleEdit();
+    m_tagCombo = m_taskPage->tagCombo();
+    m_estimateSpin = m_taskPage->estimateSpin();
+    m_addTaskBtn = m_taskPage->addTaskBtn();
+    m_taskView = m_taskPage->taskView();
+    m_toggleDoneBtn = m_taskPage->toggleDoneBtn();
+    m_bindCurrentBtn = m_taskPage->bindCurrentBtn();
+    m_removeTaskBtn = m_taskPage->removeTaskBtn();
+    m_taskHintLabel = m_taskPage->taskHintLabel();
 
-    auto *title = new QLabel(QStringLiteral("任务清单"), page);
-    title->setObjectName("headerTitle");
-    layout->addWidget(title);
-
-    // 添加任务行
-    auto *addRow = new QHBoxLayout();
-    m_taskTitleEdit = new QLineEdit(page);
-    m_taskTitleEdit->setPlaceholderText(QStringLiteral("输入任务名称…"));
-    m_tagCombo = new QComboBox(page);
-    m_tagCombo->addItems({QStringLiteral("工作"), QStringLiteral("学习"),
-                          QStringLiteral("阅读"), QStringLiteral("其他")});
-    m_tagCombo->setEditable(true);
-    m_estimateSpin = new QSpinBox(page);
-    m_estimateSpin->setRange(1, 99);
-    m_estimateSpin->setValue(1);
-    m_estimateSpin->setPrefix(QStringLiteral("🍅 "));
-    m_addTaskBtn = new QPushButton(QStringLiteral("添加任务"), page);
-    m_addTaskBtn->setObjectName("ghostBtn");
-    addRow->addWidget(m_taskTitleEdit, 3);
-    addRow->addWidget(m_tagCombo, 2);
-    addRow->addWidget(m_estimateSpin, 2);
-    addRow->addWidget(m_addTaskBtn, 1);
-    layout->addLayout(addRow);
-
-    m_taskView = new QListView(page);
     m_taskView->setModel(&m_taskModel);
-    m_taskView->setSelectionMode(QAbstractItemView::SingleSelection);
-    layout->addWidget(m_taskView, 1);
-
-    auto *opRow = new QHBoxLayout();
-    m_toggleDoneBtn = new QPushButton(QStringLiteral("完成 / 取消完成"), page);
-    m_toggleDoneBtn->setObjectName("ghostBtn");
-    m_bindCurrentBtn = new QPushButton(QStringLiteral("绑定到当前番茄"), page);
-    m_bindCurrentBtn->setObjectName("ghostBtn");
-    m_removeTaskBtn = new QPushButton(QStringLiteral("删除"), page);
-    m_removeTaskBtn->setObjectName("dangerBtn");
-    opRow->addWidget(m_toggleDoneBtn);
-    opRow->addWidget(m_bindCurrentBtn);
-    opRow->addStretch();
-    opRow->addWidget(m_removeTaskBtn);
-    layout->addLayout(opRow);
-
-    m_taskHintLabel = new QLabel(QStringLiteral("提示：选中任务后可绑定到当前专注，完成的番茄会自动累计。"), page);
-    m_taskHintLabel->setObjectName("cardSub");
-    m_taskHintLabel->setWordWrap(true);
-    layout->addWidget(m_taskHintLabel);
 
     connect(m_addTaskBtn, &QPushButton::clicked, this, &MainWindow::onAddTask);
     connect(m_removeTaskBtn, &QPushButton::clicked, this, &MainWindow::onRemoveSelectedTask);
@@ -707,32 +675,15 @@ QWidget *MainWindow::buildTaskPage()
         m_currentTaskLabel->setText(QStringLiteral("当前任务：") + title);
     });
 
-    return page;
+    return m_taskPage;
 }
 
 QWidget *MainWindow::buildStatsPage()
 {
-    auto *page = new QWidget(this);
-    auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(0, 0, 0, 0);
-
-    auto *title = new QLabel(QStringLiteral("统计报告"), page);
-    title->setObjectName("headerTitle");
-    layout->addWidget(title);
-
-    m_statsTabs = new QTabWidget(page);
-    m_todayText = new QTextBrowser(m_statsTabs);
-    m_weekText = new QTextBrowser(m_statsTabs);
-    m_monthText = new QTextBrowser(m_statsTabs);
-    m_tagText = new QTextBrowser(m_statsTabs);
-
-    m_statsTabs->addTab(m_todayText, QStringLiteral("今日"));
-    m_statsTabs->addTab(m_weekText, QStringLiteral("本周"));
-    m_statsTabs->addTab(m_monthText, QStringLiteral("本月"));
-    m_statsTabs->addTab(m_tagText, QStringLiteral("按标签"));
-
-    layout->addWidget(m_statsTabs, 1);
-    return page;
+    // 界面来自 Designer 的 statspage.ui：数字卡片 + 近 7 天柱状图 + 标签分布
+    m_statsPage = new StatsPage(this);
+    m_statsPage->setStatistics(&m_statistics);
+    return m_statsPage;
 }
 
 // ============ 导航 ============
@@ -917,40 +868,10 @@ void MainWindow::onTaskSelected(const QModelIndex &current)
 // ============ 统计 ============
 void MainWindow::refreshStatistics()
 {
-    auto formatSummary = [](const Statistics::Summary &s) {
-        QString text;
-        text += QStringLiteral("完成番茄数：%1 个\n").arg(s.totalPomodoros);
-        text += QStringLiteral("专注总时长：%1 分钟（约 %2 小时）\n")
-                    .arg(s.totalFocusMinutes)
-                    .arg(QString::number(s.totalFocusMinutes / 60.0, 'f', 1));
-        text += QStringLiteral("中断次数：%1 次\n").arg(s.interruptions);
-        return text;
-    };
-
-    m_todayText->setHtml(QStringLiteral("<h3>今日统计</h3><pre>") + formatSummary(m_statistics.today()) + QStringLiteral("</pre>"));
-    m_weekText->setHtml(QStringLiteral("<h3>本周统计</h3><pre>") + formatSummary(m_statistics.thisWeek()) + QStringLiteral("</pre>"));
-    m_monthText->setHtml(QStringLiteral("<h3>本月统计</h3><pre>") + formatSummary(m_statistics.thisMonth()) + QStringLiteral("</pre>"));
-
-    QString tagText = QStringLiteral("<h3>本月按标签统计</h3>");
-    QDate today = QDate::currentDate();
-    QDate first(today.year(), today.month(), 1);
-    QDate last(today.year(), today.month(), today.daysInMonth());
-    auto byTag = m_statistics.summaryByTag(first, last);
-    if (byTag.isEmpty()) {
-        tagText += QStringLiteral("<p>暂无数据</p>");
-    } else {
-        tagText += QStringLiteral("<table border='1' cellspacing='0' cellpadding='6' style='border-collapse:collapse'>");
-        tagText += QStringLiteral("<tr style='background:#f2f1ee'><th>标签</th><th>番茄数</th><th>专注时长(分)</th><th>中断</th></tr>");
-        for (auto it = byTag.constBegin(); it != byTag.constEnd(); ++it) {
-            tagText += QStringLiteral("<tr><td>%1</td><td>%2</td><td>%3</td><td>%4</td></tr>")
-                           .arg(it.key())
-                           .arg(it.value().totalPomodoros)
-                           .arg(it.value().totalFocusMinutes)
-                           .arg(it.value().interruptions);
-        }
-        tagText += QStringLiteral("</table>");
+    // 统计页自己负责算数据、刷界面
+    if (m_statsPage) {
+        m_statsPage->refresh();
     }
-    m_tagText->setHtml(tagText);
 
     // 同步右侧"今日节奏"卡片
     auto todaySum = m_statistics.today();
