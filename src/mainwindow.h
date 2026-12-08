@@ -20,6 +20,7 @@ class QTabWidget;
 class QTextBrowser;
 class QStackedWidget;
 class QButtonGroup;
+class SettingsPage;
 
 // 自定义圆形计时器：绘制番茄红进度环 + 中心倒计时
 class TomatoDial : public QWidget
@@ -91,7 +92,7 @@ private:
     QWidget *buildTimerPage();
     QWidget *buildTaskPage();
     QWidget *buildStatsPage();
-    QWidget *buildSettingsPage();
+    // 设置页已改为 Designer 的 settingspage.ui，不再在代码里构建
 
     void updateTimerLabel();
     void updateButtons();
@@ -153,7 +154,8 @@ private:
     QTextBrowser *m_monthText = nullptr;
     QTextBrowser *m_tagText = nullptr;
 
-    // 设置面板
+    // 设置面板（控件来自 settingspage.ui，这里只是引用）
+    SettingsPage *m_settingsPage = nullptr;
     QSpinBox *m_focusSpin = nullptr;
     QSpinBox *m_shortBreakSpin = nullptr;
     QSpinBox *m_longBreakSpin = nullptr;

@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include "settingspage.h"
 
 #include <QApplication>
 #include <QButtonGroup>
@@ -299,7 +300,20 @@ void MainWindow::buildUi()
     m_stack->addWidget(buildTimerPage());
     m_stack->addWidget(buildTaskPage());
     m_stack->addWidget(buildStatsPage());
-    m_stack->addWidget(buildSettingsPage());
+
+    // 设置页改用 Designer 的 settingspage.ui：先建页面，再把控件指针取过来，
+    // 这样下面所有对 m_focusSpin / m_soundOn 等成员的使用都不用改
+    m_settingsPage = new SettingsPage(this);
+    m_focusSpin = m_settingsPage->focusSpin();
+    m_shortBreakSpin = m_settingsPage->shortBreakSpin();
+    m_longBreakSpin = m_settingsPage->longBreakSpin();
+    m_intervalSpin = m_settingsPage->intervalSpin();
+    m_autoStartBreak = m_settingsPage->autoStartBreak();
+    m_autoStartFocus = m_settingsPage->autoStartFocus();
+    m_soundOn = m_settingsPage->soundOn();
+    m_alwaysOnTop = m_settingsPage->alwaysOnTop();
+    m_stack->addWidget(m_settingsPage);
+
     contentLayout->addWidget(m_stack, 1);
 
     root->addWidget(content, 1);
@@ -718,81 +732,6 @@ QWidget *MainWindow::buildStatsPage()
     m_statsTabs->addTab(m_tagText, QStringLiteral("按标签"));
 
     layout->addWidget(m_statsTabs, 1);
-    return page;
-}
-
-QWidget *MainWindow::buildSettingsPage()
-{
-    auto *page = new QWidget(this);
-    auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(12);
-
-    auto *title = new QLabel(QStringLiteral("设置"), page);
-    title->setObjectName("headerTitle");
-    layout->addWidget(title);
-
-    auto *card = new QFrame(page);
-    card->setObjectName("card");
-    auto *cardLayout = new QVBoxLayout(card);
-    cardLayout->setContentsMargins(20, 18, 20, 18);
-    cardLayout->setSpacing(10);
-
-    auto *grid = new QGridLayout();
-    grid->setHorizontalSpacing(16);
-    grid->setVerticalSpacing(12);
-
-    m_focusSpin = new QSpinBox(card);
-    m_focusSpin->setRange(1, 120);
-    m_focusSpin->setValue(25);
-    m_focusSpin->setSuffix(QStringLiteral(" 分钟"));
-
-    m_shortBreakSpin = new QSpinBox(card);
-    m_shortBreakSpin->setRange(1, 60);
-    m_shortBreakSpin->setValue(5);
-    m_shortBreakSpin->setSuffix(QStringLiteral(" 分钟"));
-
-    m_longBreakSpin = new QSpinBox(card);
-    m_longBreakSpin->setRange(5, 60);
-    m_longBreakSpin->setValue(15);
-    m_longBreakSpin->setSuffix(QStringLiteral(" 分钟"));
-
-    m_intervalSpin = new QSpinBox(card);
-    m_intervalSpin->setRange(1, 12);
-    m_intervalSpin->setValue(4);
-    m_intervalSpin->setSuffix(QStringLiteral(" 个番茄"));
-
-    grid->addWidget(new QLabel(QStringLiteral("专注时长"), card), 0, 0);
-    grid->addWidget(m_focusSpin, 0, 1);
-    grid->addWidget(new QLabel(QStringLiteral("短休息"), card), 1, 0);
-    grid->addWidget(m_shortBreakSpin, 1, 1);
-    grid->addWidget(new QLabel(QStringLiteral("长休息"), card), 2, 0);
-    grid->addWidget(m_longBreakSpin, 2, 1);
-    grid->addWidget(new QLabel(QStringLiteral("长休息间隔"), card), 3, 0);
-    grid->addWidget(m_intervalSpin, 3, 1);
-    cardLayout->addLayout(grid);
-
-    auto *line = new QFrame(card);
-    line->setFrameShape(QFrame::HLine);
-    line->setStyleSheet("color: #ecebe7;");
-    cardLayout->addWidget(line);
-
-    m_autoStartBreak = new QCheckBox(QStringLiteral("专注结束后自动开始休息"), card);
-    m_autoStartBreak->setChecked(true);
-    m_autoStartFocus = new QCheckBox(QStringLiteral("休息结束后自动开始专注"), card);
-    m_autoStartFocus->setChecked(false);
-    m_soundOn = new QCheckBox(QStringLiteral("时间到播放提醒声音"), card);
-    m_soundOn->setChecked(true);
-    m_alwaysOnTop = new QCheckBox(QStringLiteral("专注模式（窗口置顶）"), card);
-    m_alwaysOnTop->setChecked(false);
-
-    cardLayout->addWidget(m_autoStartBreak);
-    cardLayout->addWidget(m_autoStartFocus);
-    cardLayout->addWidget(m_soundOn);
-    cardLayout->addWidget(m_alwaysOnTop);
-
-    layout->addWidget(card);
-    layout->addStretch();
     return page;
 }
 

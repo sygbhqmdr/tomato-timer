@@ -15,6 +15,9 @@ qt_add_executable(FocusTomato WIN32
     src/main.cpp
     src/mainwindow.h
     src/mainwindow.cpp
+    src/settingspage.h
+    src/settingspage.cpp
+    src/settingspage.ui
     src/tomatotimer.h
     src/tomatotimer.cpp
     src/taskmodel.h
